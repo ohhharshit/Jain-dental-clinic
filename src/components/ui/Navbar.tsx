@@ -1,14 +1,19 @@
 "use client";
-import { useEffect, useState } from "react";
-import { FaPhone, FaFacebookF, FaYoutube, FaInstagram, FaMoon, FaSun, FaBars, FaTimes } from "react-icons/fa";
+import { useEffect, useState, useCallback } from "react";
+import Image from "next/image";
+import { FaPhone, FaFacebookF, FaWhatsapp, FaInstagram, FaMoon, FaSun, FaBars, FaTimes, FaGlobe } from "react-icons/fa";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function Navbar() {
+  const { language, setLanguage, t } = useLanguage();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [dark, setDark] = useState(false);
   const [activeSection, setActiveSection] = useState("hero");
 
-  // Fix #1 – active-section detection: don't mutate the array with .reverse()
+  const closeMenu = useCallback(() => setMobileOpen(false), []);
+
+  // Active section + scroll state
   useEffect(() => {
     const sections = ["hero", "about", "services", "testimonials", "gallery", "contact"];
     const topBar = document.querySelector(".top-bar") as HTMLElement | null;
@@ -16,8 +21,6 @@ export default function Navbar() {
     const onScroll = () => {
       const isScrolled = window.scrollY > 40;
       setScrolled(isScrolled);
-
-      // Fix #1: hide top-bar when scrolled so navbar can rise to top without cropping
       if (topBar) topBar.classList.toggle("hidden", isScrolled);
 
       const reversed = [...sections].reverse();
@@ -34,19 +37,43 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Fix #2 – dark mode: toggle class on <html> (more reliable than body for Next.js)
+  // Dark mode — initialize from localStorage or system preference
+  useEffect(() => {
+    const saved = localStorage.getItem("theme");
+    if (saved === "dark") {
+      setDark(true);
+    } else if (saved === null && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+      setDark(true);
+    }
+  }, []);
+
+  // Dark mode — apply and persist
   useEffect(() => {
     document.documentElement.classList.toggle("dark-theme", dark);
     document.body.classList.toggle("dark-theme", dark);
+    localStorage.setItem("theme", dark ? "dark" : "light");
   }, [dark]);
 
+  // Prevent background scroll when mobile menu is open
+  useEffect(() => {
+    document.body.style.overflow = mobileOpen ? "hidden" : "";
+    return () => { document.body.style.overflow = ""; };
+  }, [mobileOpen]);
+
+  // Close menu on Escape key
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") closeMenu(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [closeMenu]);
+
   const navItems = [
-    { href: "#hero", label: "Home", id: "hero" },
-    { href: "#about", label: "About", id: "about" },
-    { href: "#services", label: "Treatments", id: "services" },
-    { href: "#testimonials", label: "Testimonial", id: "testimonials" },
-    { href: "#gallery", label: "Gallery", id: "gallery" },
-    { href: "#contact", label: "Contact Us", id: "contact" },
+    { href: "#hero",         label: t("nav_home"),        id: "hero" },
+    { href: "#about",        label: t("nav_about"),       id: "about" },
+    { href: "#services",     label: t("nav_services"),    id: "services" },
+    { href: "#testimonials", label: t("nav_testimonials"),id: "testimonials" },
+    { href: "#gallery",      label: t("nav_gallery"),     id: "gallery" },
+    { href: "#contact",      label: t("nav_contact"),     id: "contact" },
   ];
 
   return (
@@ -58,36 +85,41 @@ export default function Navbar() {
             <FaPhone size={14} /> +91-090270 93868
           </a>
           <div className="top-social">
-            <span>Follow us :</span>
-            <a href="#" aria-label="Facebook"><FaFacebookF size={16} /></a>
-            <a href="#" aria-label="YouTube"><FaYoutube size={16} /></a>
-            <a href="#" aria-label="Instagram"><FaInstagram size={16} /></a>
+            <span>{t("nav_follow_us")} :</span>
+            <a href="https://www.facebook.com/vsmiledentalclinicmrt/?locale=cy_GB" aria-label="Facebook" target="_blank" rel="noopener noreferrer"><FaFacebookF size={16} /></a>
+            <a href="https://wa.me/919554999945" aria-label="WhatsApp" target="_blank" rel="noopener noreferrer"><FaWhatsapp size={16} /></a>
+            <a href="https://www.instagram.com/clinicvsmiledental?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" aria-label="Instagram" target="_blank" rel="noopener noreferrer"><FaInstagram size={16} /></a>
           </div>
         </div>
       </div>
 
-      {/* Navbar – Fix #1: overflow:visible so dropdown/mobile menu is never clipped */}
+      {/* Navbar */}
       <nav className={`navbar${scrolled ? " scrolled" : ""}`} id="navbar" style={{ overflow: "visible" }}>
         <div className="nav-container">
+          {/* Brand */}
           <a href="#hero" className="brand" style={{ display: "flex", alignItems: "center", gap: "12px", textDecoration: "none" }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/logo.png"
+            <Image
+              src="/images/logo-optimized.webp"
               alt="V Smile Dental Care Logo"
-              width={68}
-              height={68}
+              width={80}
+              height={80}
+              priority
               style={{ objectFit: "contain", borderRadius: "8px", display: "block", flexShrink: 0 }}
             />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={dark ? "/images/V SMILE DARK MODE.png" : "/images/V SMILE NEW.png"}
-              alt="V Smile"
-              className="brand-vsmile-new"
-            />
+            <span className="brand-vsmile-wrap">
+              <Image
+                src={dark ? "/images/vsmile-dark.webp" : "/images/vsmile-light.webp"}
+                alt="V Smile"
+                width={160}
+                height={54}
+                priority
+                className="brand-vsmile-new"
+              />
+            </span>
           </a>
 
-          {/* Desktop Nav */}
-          <ul className="nav-links" style={{ display: "flex" }}>
+          {/* Desktop Nav Links */}
+          <ul className="nav-links desktop-nav">
             {navItems.map(item => (
               <li key={item.id}>
                 <a href={item.href} className={activeSection === item.id ? "active" : ""}>
@@ -97,38 +129,110 @@ export default function Navbar() {
             ))}
           </ul>
 
+          {/* Right controls */}
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            {/* Language Switcher */}
+            <button
+              className="lang-toggle-btn"
+              onClick={() => setLanguage(language === "en" ? "hi" : "en")}
+              aria-label={language === "en" ? "Switch to Hindi" : "Switch to English"}
+              title={language === "en" ? "हिन्दी में बदलें" : "Switch to English"}
+            >
+              <FaGlobe size={13} />
+              <span>{language === "en" ? "हिन्दी" : "EN"}</span>
+            </button>
             <button
               className="theme-toggle-btn"
               onClick={() => setDark(d => !d)}
-              aria-label="Toggle Theme"
+              aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+              aria-pressed={dark}
               title={dark ? "Switch to Light Mode" : "Switch to Dark Mode"}
             >
               {dark ? <FaSun /> : <FaMoon />}
             </button>
-            <button className="mobile-toggle" onClick={() => setMobileOpen(o => !o)} aria-label="Toggle Menu">
-              {mobileOpen ? <FaTimes /> : <FaBars />}
+            {/* Hamburger – mobile only */}
+            <button
+              className="mobile-toggle"
+              onClick={() => setMobileOpen(o => !o)}
+              aria-label="Open Menu"
+              aria-expanded={mobileOpen}
+            >
+              <FaBars />
             </button>
           </div>
         </div>
-
-        {/* Mobile Nav */}
-        {mobileOpen && (
-          <ul className="nav-links open" onClick={() => setMobileOpen(false)}>
-            {navItems.map(item => (
-              <li key={item.id}>
-                <a
-                  href={item.href}
-                  className={activeSection === item.id ? "active" : ""}
-                  style={{ display: "block", padding: "12px 0" }}
-                >
-                  {item.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        )}
       </nav>
+
+      {/* ── Mobile Drawer ── */}
+      {/* Backdrop overlay */}
+      <div
+        className={`mobile-backdrop${mobileOpen ? " open" : ""}`}
+        onClick={closeMenu}
+        aria-hidden="true"
+      />
+
+      {/* Slide-in panel */}
+      <div
+        className={`mobile-drawer${mobileOpen ? " open" : ""}${dark ? " dark" : ""}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Navigation menu"
+      >
+        {/* Drawer header */}
+        <div className="drawer-header">
+          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+            <Image
+              src="/images/logo-optimized.webp"
+              alt="V Smile Logo"
+              width={40}
+              height={40}
+              style={{ objectFit: "contain", borderRadius: "6px" }}
+            />
+            <span className="brand-vsmile-wrap" style={{ width: "90px", height: "30px" }}>
+              <Image
+                src={dark ? "/images/vsmile-dark.webp" : "/images/vsmile-light.webp"}
+                alt="V Smile"
+                width={90}
+                height={30}
+                style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }}
+              />
+            </span>
+          </div>
+          <button
+            className="drawer-close-btn"
+            onClick={closeMenu}
+            aria-label="Close Menu"
+          >
+            <FaTimes />
+          </button>
+        </div>
+
+        {/* Drawer nav links */}
+        <nav className="drawer-nav">
+          {navItems.map((item, i) => (
+            <a
+              key={item.id}
+              href={item.href}
+              className={`drawer-link${activeSection === item.id ? " active" : ""}`}
+              onClick={closeMenu}
+              style={{ animationDelay: mobileOpen ? `${i * 45}ms` : "0ms" }}
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+
+        {/* Drawer footer – CTA */}
+        <div className="drawer-footer">
+          <a href="tel:+919027093868" className="drawer-call-btn">
+            <FaPhone size={14} />
+            <span>+91-090270 93868</span>
+          </a>
+          <a href="#contact" className="drawer-cta-btn" onClick={closeMenu}>
+            {t("nav_book")}
+          </a>
+        </div>
+      </div>
     </>
   );
 }

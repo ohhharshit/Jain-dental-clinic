@@ -1,43 +1,54 @@
+"use client";
 import { FaWandMagicSparkles, FaTooth, FaTeeth, FaChild, FaTeethOpen, FaKitMedical, FaCalendarCheck, FaArrowRight } from "react-icons/fa6";
+import AnimateInView from "./AnimateInView";
+import { useLanguage } from "@/context/LanguageContext";
 
-const services = [
-  { icon: FaWandMagicSparkles, title: "Cosmetic Dentistry", desc: "Enhance your smile with our premium veneers, professional whitening, and comprehensive smile makeovers." },
-  { icon: FaTooth, title: "General Dentistry", desc: "Complete oral health preservation including regular checkups, precise cleanings, and advanced cavity treatments." },
-  { icon: FaTeeth, title: "Dental Implants", desc: "Permanent, natural-looking tooth replacements to restore functionality and aesthetic confidence seamlessly." },
-  { icon: FaChild, title: "Pediatric Care", desc: "Specialized, gentle dental care designed to build a foundation of lifelong oral health for your little ones." },
-  { icon: FaTeethOpen, title: "Orthodontics", desc: "State-of-the-art clear aligners and traditional braces to achieve perfectly aligned, beautiful smiles." },
-  { icon: FaKitMedical, title: "Emergency Care", desc: "Prompt, expert intervention for dental emergencies when you need immediate relief and professional treatment." },
+const SERVICES_CONFIG = [
+  { icon: FaWandMagicSparkles, titleKey: "service_cosmetic_title", descKey: "service_cosmetic_desc" },
+  { icon: FaTooth,             titleKey: "service_general_title",  descKey: "service_general_desc" },
+  { icon: FaTeeth,             titleKey: "service_implants_title", descKey: "service_implants_desc" },
+  { icon: FaChild,             titleKey: "service_pediatric_title",descKey: "service_pediatric_desc" },
+  { icon: FaTeethOpen,         titleKey: "service_ortho_title",    descKey: "service_ortho_desc" },
+  { icon: FaKitMedical,        titleKey: "service_emergency_title",descKey: "service_emergency_desc" },
 ];
 
 export default function Services() {
+  const { t } = useLanguage();
+
   return (
     <section id="services" className="services-section section-standard">
       <div className="services-container">
-        <div className="section-header">
-          <h2 className="section-title">Our Services</h2>
-          <p className="section-subtitle" style={{ color: "var(--text-muted)", maxWidth: 600, margin: "0 auto 16px" }}>
-            Comprehensive dental care tailored to your needs — from routine checkups to advanced cosmetic procedures.
-          </p>
-          <div className="title-underline" />
-        </div>
+        <AnimateInView>
+          <div className="section-header">
+            <h2 className="section-title">{t("services_title")}</h2>
+            <p className="section-subtitle" style={{ color: "var(--text-muted)", maxWidth: 600, margin: "0 auto 16px" }}>
+              {t("services_desc")}
+            </p>
+            <div className="title-underline" />
+          </div>
+        </AnimateInView>
 
         <div className="services-grid">
-          {services.map(({ icon: Icon, title, desc }) => (
-            <div key={title} className="service-card">
-              <div className="card-icon-wrapper">
-                <div className="icon-bg"><Icon /></div>
-                <div className="icon-ring" />
+          {SERVICES_CONFIG.map(({ icon: Icon, titleKey, descKey }, i) => (
+            <AnimateInView key={titleKey} delay={i * 0.08}>
+              <div className="service-card">
+                <div className="card-icon-wrapper">
+                  <div className="icon-bg"><Icon /></div>
+                  <div className="icon-ring" />
+                </div>
+                <h3 className="card-title">{t(titleKey)}</h3>
+                <p className="card-description">{t(descKey)}</p>
+                <a href="#contact" className="card-link">
+                  {t("services_learn_more")} <FaArrowRight size={12} />
+                </a>
               </div>
-              <h3 className="card-title">{title}</h3>
-              <p className="card-description">{desc}</p>
-              <a href="#contact" className="card-link">Learn More <FaArrowRight size={12} /></a>
-            </div>
+            </AnimateInView>
           ))}
         </div>
 
         <div className="services-cta hero-bg-cta">
           <a href="#contact" className="cta-button large-cta">
-            <FaCalendarCheck /> Book a Free Consultation
+            <FaCalendarCheck /> {t("services_cta_btn")}
           </a>
         </div>
       </div>

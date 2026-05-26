@@ -1,43 +1,44 @@
 "use client";
 
-import React, { useRef, useState, useCallback } from "react";
-import { useInView } from "framer-motion";
+import React, { useRef, useState, useCallback, useEffect } from "react";
+import { motion } from "framer-motion";
 import { FaTimes, FaChevronLeft, FaChevronRight, FaExpand } from "react-icons/fa";
+import { useLanguage } from "@/context/LanguageContext";
 
 // ─── ALL 28 CLINIC IMAGES ──────────────────────────────────────────────────
 const ALL_IMAGES = [
-  { src: "/images/gallery/ff65b1805bb8b4c720884130602d3d62.jpg", alt: "Dental procedure" },
-  { src: "/images/gallery/5d21a1f9ebee13c4932dae01b70daedc.jpg", alt: "Clinic interior" },
-  { src: "/images/gallery/798e0021ae49c6e3830c8ea662d93916.jpg", alt: "Treatment room" },
-  { src: "/images/gallery/39c9fa3f4a056adde0232bbafcb68b3e.jpg", alt: "Doctor at work" },
-  { src: "/images/gallery/34c867a60085e729da647054b931d6ea.jpg", alt: "Clinic setup" },
-  { src: "/images/gallery/464b655ab8d6be792b4a28030769a464.jpg", alt: "Patient care" },
+  { src: "/images/gallery/ff65b1805bb8b4c720884130602d3d62.webp", alt: "Modern luxury dental clinic reception area" },
+  { src: "/images/gallery/5d21a1f9ebee13c4932dae01b70daedc.webp", alt: "Clinic interior" },
+  { src: "/images/gallery/798e0021ae49c6e3830c8ea662d93916.webp", alt: "Treatment room" },
+  { src: "/images/gallery/39c9fa3f4a056adde0232bbafcb68b3e.webp", alt: "Doctor at work" },
+  { src: "/images/gallery/34c867a60085e729da647054b931d6ea.webp", alt: "Clinic setup" },
+  { src: "/images/gallery/464b655ab8d6be792b4a28030769a464.webp", alt: "Patient care" },
   { src: "/images/gallery/vsmile-op.webp", alt: "V Smile Dental Care" },
   { src: "/images/gallery/vsmile-op-2.webp", alt: "V Smile Clinic" },
-  { src: "/images/gallery/vsmile-clinic-photo.jpg", alt: "Clinic photo" },
+  { src: "/images/gallery/vsmile-clinic-photo.webp", alt: "Clinic photo" },
   { src: "/images/gallery/vsmile-clinic-moment.webp", alt: "Clinic moment" },
-  { src: "/images/gallery/6d8a855e2b6b4ed5114086e2a61ea0be.jpg", alt: "Dental equipment" },
-  { src: "/images/gallery/886bf73ea0bc6278e666fe21a1d4f76c.jpg", alt: "Clinic room" },
-  { src: "/images/gallery/864c77472fa5959fe88061b7415ba555.jpg", alt: "Medical procedure" },
-  { src: "/images/gallery/4e958c17637a90249c7a01a797501d02.jpg", alt: "Dental checkup" },
-  { src: "/images/gallery/6c5bd6aacb7623b4e5bb7386543584af.jpg", alt: "Clinic area" },
-  { src: "/images/gallery/6d5d0f7e03c4968635ed68d4a7220c0d.jpg", alt: "Treatment room 2" },
-  { src: "/images/gallery/d96d4059f700d91539dbe0aa7443cb76.jpg", alt: "Clinic photo" },
-  { src: "/images/gallery/d77885a9f05b54e124a0e711a9ac9ca9.jpg", alt: "Dental care" },
-  { src: "/images/gallery/bae72cef7f1adf3f567ccae8d552298a.jpg", alt: "Clinic area 2" },
-  { src: "/images/gallery/c571ad6db35f97407440f2bfd9621e36.jpg", alt: "Medical tools" },
-  { src: "/images/gallery/ed76d7b6d7b959593e2fcbd430bc372c.jpg", alt: "Dental session" },
-  { src: "/images/gallery/a8fb627136dc3758dba813583abfa8db.jpg", alt: "Clinic snapshot" },
-  { src: "/images/gallery/875ad1c4d4beda9a04fee8d6c0e898dd.jpg", alt: "Clinic view" },
-  { src: "/images/gallery/ba0137684d33f6a23cfce5332730fb3f.jpg", alt: "Dental tools" },
-  { src: "/images/gallery/b2ecc7c203d55b9745cdad3d5ea6fc71.jpg", alt: "Clinic space" },
-  { src: "/images/gallery/0ed41a69e84bf160533b892f3614926c.jpg", alt: "Patient visit" },
-  { src: "/images/gallery/190b7a24179bbdd5240aac382032878f.jpg", alt: "Dental care 2" },
-  { src: "/images/gallery/dr%20geetika.jpg", alt: "Dr. Geetika Jain" },
-  { src: "/images/gallery/dr.%20prajesh.jpg", alt: "Dr. Prajesh" },
-  { src: "/images/gallery/dr.%20preeti.jpg", alt: "Dr. Preeti" },
-  { src: "/images/gallery/dr.%20shobhana.jpg", alt: "Dr. Shobhana" },
-  { src: "/images/gallery/dr.%20vaibhav.jpg", alt: "Dr. Vaibhav" },
+  { src: "/images/gallery/6d8a855e2b6b4ed5114086e2a61ea0be.webp", alt: "Dental equipment" },
+  { src: "/images/gallery/886bf73ea0bc6278e666fe21a1d4f76c.webp", alt: "Clinic room" },
+  { src: "/images/gallery/864c77472fa5959fe88061b7415ba555.webp", alt: "Advanced luxury treatment room and dental chair" },
+  { src: "/images/gallery/4e958c17637a90249c7a01a797501d02.webp", alt: "Dental checkup" },
+  { src: "/images/gallery/6c5bd6aacb7623b4e5bb7386543584af.webp", alt: "Clinic area" },
+  { src: "/images/gallery/6d5d0f7e03c4968635ed68d4a7220c0d.webp", alt: "Treatment room 2" },
+  { src: "/images/gallery/d96d4059f700d91539dbe0aa7443cb76.webp", alt: "Clinic photo" },
+  { src: "/images/gallery/d77885a9f05b54e124a0e711a9ac9ca9.webp", alt: "Dental care" },
+  { src: "/images/gallery/bae72cef7f1adf3f567ccae8d552298a.webp", alt: "Clinic area 2" },
+  { src: "/images/gallery/c571ad6db35f97407440f2bfd9621e36.webp", alt: "Friendly dentist consulting with smiling patient" },
+  { src: "/images/gallery/ed76d7b6d7b959593e2fcbd430bc372c.webp", alt: "Happy family visiting V Smile Dental Care" },
+  { src: "/images/gallery/a8fb627136dc3758dba813583abfa8db.webp", alt: "Clinic snapshot" },
+  { src: "/images/gallery/875ad1c4d4beda9a04fee8d6c0e898dd.webp", alt: "Clinic view" },
+  { src: "/images/gallery/ba0137684d33f6a23cfce5332730fb3f.webp", alt: "Dental tools" },
+  { src: "/images/gallery/b2ecc7c203d55b9745cdad3d5ea6fc71.webp", alt: "Clinic space" },
+  { src: "/images/gallery/0ed41a69e84bf160533b892f3614926c.webp", alt: "Patient visit" },
+  { src: "/images/gallery/190b7a24179bbdd5240aac382032878f.webp", alt: "Dental care 2" },
+  { src: "/images/gallery/dr geetika.webp", alt: "Dr. Geetika Jain" },
+  { src: "/images/gallery/dr. prajesh.webp", alt: "Dr. Prajesh" },
+  { src: "/images/gallery/dr. preeti.webp", alt: "Dr. Preeti" },
+  { src: "/images/gallery/dr. shobhana.webp", alt: "Dr. Shobhana" },
+  { src: "/images/gallery/dr. vaibhav.webp", alt: "Dr. Vaibhav" },
 ];
 
 const INITIAL_SHOW = 12; // first 12 visible; click "View All" to show the rest
@@ -50,28 +51,32 @@ function GalleryCard({
   index: number;
   onClick: () => void;
 }) {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "0px 0px -60px 0px" });
   const [loaded, setLoaded] = useState(false);
+  const imgRef = useRef<HTMLImageElement>(null);
+
+  useEffect(() => {
+    if (imgRef.current?.complete) {
+      setLoaded(true);
+    }
+  }, []);
 
   return (
-    <div
-      ref={ref}
+    <motion.div
       className="gallery-card"
-      style={{
-        opacity: isInView ? 1 : 0,
-        transform: isInView ? "translateY(0)" : "translateY(32px)",
-        transition: `opacity 0.55s ease ${index * 0.06}s, transform 0.55s ease ${index * 0.06}s`,
-      }}
+      initial={{ opacity: 0, y: 32 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0 }}
+      transition={{ duration: 0.55, delay: index * 0.06, ease: "easeOut" }}
       onClick={onClick}
     >
       {/* skeleton */}
       {!loaded && <div className="gallery-card-skeleton" />}
       <img
+        ref={imgRef}
         src={img.src}
         alt={img.alt}
         className={`gallery-card-img${loaded ? " loaded" : ""}`}
-        loading="lazy"
+        loading={index < 6 ? "eager" : "lazy"}
         onLoad={() => setLoaded(true)}
         onError={(e) => {
           (e.target as HTMLImageElement).src =
@@ -84,7 +89,7 @@ function GalleryCard({
         <FaExpand size={22} color="#fff" />
         <span>{img.alt}</span>
       </div>
-    </div>
+    </motion.div>
   );
 }
 
@@ -137,6 +142,7 @@ function Lightbox({
 
 // ─── MAIN GALLERY SECTION ─────────────────────────────────────────────────
 export default function Gallery() {
+  const { t } = useLanguage();
   const [showAll, setShowAll] = useState(false);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
 
@@ -159,12 +165,11 @@ export default function Gallery() {
       <div className="container">
         {/* Section Header */}
         <div className="section-header">
-          <span className="section-subtitle-tag">OUR CLINIC</span>
-          <h2 className="section-title text-navy">Clinic Gallery</h2>
+          <span className="section-subtitle-tag">{t("gallery_subtitle")}</span>
+          <h2 className="section-title text-navy">{t("gallery_title")}</h2>
           <div className="title-underline" />
           <p className="gallery-section-desc">
-            A visual tour of our state-of-the-art facilities, treatment rooms,
-            and the care environment at V Smile Dental Care, Meerut.
+            {t("gallery_desc")}
           </p>
         </div>
 
@@ -218,14 +223,14 @@ export default function Gallery() {
         {!showAll && ALL_IMAGES.length > INITIAL_SHOW && (
           <div className="gallery-view-all">
             <button className="gallery-view-btn" onClick={() => setShowAll(true)}>
-              View All {ALL_IMAGES.length} Photos
+              {t("gallery_view_all")} ({ALL_IMAGES.length})
             </button>
           </div>
         )}
         {showAll && (
           <div className="gallery-view-all">
             <button className="gallery-view-btn gallery-collapse-btn" onClick={() => setShowAll(false)}>
-              Show Less
+              {t("gallery_show_less")}
             </button>
           </div>
         )}

@@ -22,31 +22,31 @@ const DEFAULT_MEMBERS: TeamMember[] = [
         id: "1",
         name: "Dr. Geetika Jain",
         role: "Dental Surgeon & Cosmetologist",
-        image: "/images/dr-geetika.jpg",
+        image: "/images/gallery/dr geetika.webp",
     },
     {
         id: "2",
         name: "Dr. Prajesh Dubey",
         role: "MDS Oral & Maxillofacial Surgeon",
-        image: "/images/dr-prajesh.jpg",
+        image: "/images/dr-prajesh.webp",
     },
     {
         id: "3",
         name: "Dr. Preeti Dubey",
         role: "MDS Endodontist",
-        image: "/images/dr-preeti.jpg",
+        image: "/images/dr-preeti.webp",
     },
     {
         id: "4",
         name: "Dr. Shobhana Mishra",
         role: "MDS Periodontist",
-        image: "/images/dr-shobhana.jpg",
+        image: "/images/dr-shobhana.webp",
     },
     {
         id: "5",
         name: "Dr. Vaibhav Mishra",
         role: "MDS Orthodontist",
-        image: "/images/dr-vaibhav.jpg",
+        image: "/images/dr-vaibhav.webp",
     },
 ];
 
@@ -82,6 +82,10 @@ export default function TeamShowcase({
                                 <img
                                     src={member.image}
                                     alt={member.name}
+                                    loading="lazy"
+                                    decoding="async"
+                                    width={150}
+                                    height={160}
                                     className="w-[150px] h-[160px] object-cover"
                                 />
                             </div>

@@ -1,4 +1,11 @@
+import type { Metadata } from "next";
 import TeamShowcase from "@/components/ui/team-showcase";
+
+export const metadata: Metadata = {
+  title: "Our Team",
+  description:
+    "Meet the expert MDS dental specialists at V Smile Dental Care, Meerut — Dr. Yash Singh, Dr. Prajesh Dubey, and our team of certified dentists.",
+};
 
 export default function TeamPage() {
     return (

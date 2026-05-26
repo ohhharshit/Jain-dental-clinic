@@ -1,4 +1,11 @@
+import type { Metadata } from "next";
 import { Phone, CheckCircle, Users, FileText, Zap, Settings } from "lucide-react";
+
+export const metadata: Metadata = {
+  title: "Our Process",
+  description:
+    "Learn about V Smile Dental Care's step-by-step patient treatment process — from appointment booking to follow-up care in Meerut.",
+};
 
 const steps = [
   {
@@ -51,7 +58,7 @@ export default function OurProcessPage() {
             <span className="text-teal-700">– Step by Step</span>
           </h1>
           <p className="text-base md:text-lg text-slate-500 max-w-2xl mx-auto leading-relaxed">
-            At Jain Dental Clinic, Meerut, we provide painless, modern dental treatments
+            At V Smile Dental Care, Meerut, we provide painless, modern dental treatments
             using advanced technology and imported materials from Germany and Japan.
           </p>
         </div>
